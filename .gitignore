@@ -1,0 +1,36 @@
+# Build tools and downloaded, checksum-pinned dependencies
+.build/
+.build-work/
+.swiftpm/
+.release-cache/
+Vendor/static/*.a
+Resources/WakeModel/*.onnx
+dist/
+work/
+outputs/
+
+# Local app state, credentials, diagnostics, and machine files
+.DS_Store
+._*
+*.dmg
+*.zip
+*.app/
+*.log
+*.jsonl
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.p8
+*.key
+*.pem
+*.mobileprovision
+xcuserdata/
+DerivedData/
+preferences.json
+independent-wake.json
+diagnostics.json
+AGENTS.private.md
+
+.release-review/
