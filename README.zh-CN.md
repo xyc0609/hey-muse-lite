@@ -1,14 +1,27 @@
-# HeyMuse Lite
+<div align="center">
 
-面向 Apple Silicon 的轻量级 macOS 原生 Muse 离线语音唤醒工具。
+<h1>Hey Muse Lite</h1>
+<p><strong>说一句“Hey Muse”，在 Mac 上开始 Muse 语音通话。</strong></p>
+<p>本机离线唤醒 · Apple Silicon 原生应用 · 无需额外硬件</p>
 
-[English](README.md) · [下载 DMG](https://github.com/xyc0609/hey-muse-lite/releases) · [反馈问题](https://github.com/xyc0609/hey-muse-lite/issues)
+<p><img src="docs/images/platform-badges.svg" alt="macOS 15+、Apple Silicon、原创代码 MIT、本机离线唤醒" width="530" /></p>
 
-![软件真实界面](docs/images/app.png)
+<a href="https://github.com/xyc0609/hey-muse-lite/releases/download/v1.0.0/Hey-Muse-Lite-v1.0.0-arm64.dmg"><img src="docs/images/download-macos.svg" alt="下载 macOS ARM64 安装包" width="360" height="64" /></a>
 
-说 **Hey Muse**，应用在本机识别后打开官方 Muse 并启动语音通话。无需 Apple 快捷指令、人声快捷指令、云端语音账户或声音训练。
+<p><strong>v1.0.0 预发布版</strong> · Apple Silicon · macOS 15+</p>
 
-> 当前为发布候选：原安装开发版已由用户确认本机基本功能正常。本次重新打包的二进制尚需完整语音回归；其他设备、长时间运行和实际耗电仍待测试。[验证范围](docs/VALIDATION.md)
+[English](README.md) · [版本与校验值](https://github.com/xyc0609/hey-muse-lite/releases/tag/v1.0.0) · [安装说明](#安装和首次使用) · [问题反馈](https://github.com/xyc0609/hey-muse-lite/issues)
+
+<p>🎙️ 免手动点击唤醒 &nbsp; · &nbsp; 📴 离线关键词识别 &nbsp; · &nbsp; 🔋 可配置智能节能</p>
+
+<img src="docs/images/app.png" alt="软件真实界面：语音唤醒、灵敏度、节能设置及权限状态" width="680" />
+<p><sub>软件实际截图；仅唤醒识别离线，Muse 通话使用 Muse 自身服务。</sub></p>
+
+</div>
+
+本机识别 **Hey Muse** 后打开官方 Muse 并请求语音通话。内置关键词识别引擎，无需 Apple 快捷指令、人声快捷指令、云端语音 Key、声音训练或额外硬件。
+
+> **下载前请注意：**这是 Ad-hoc 签名、未经 Apple 公证的预发布版。原安装版曾获用户确认本机基本使用正常；新打包候选版及跨设备、长时运行、实际耗电仍需验证。详见[验证范围](docs/VALIDATION.md)和下方首次启动说明。
 
 ## 功能
 

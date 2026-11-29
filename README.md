@@ -1,14 +1,27 @@
-# HeyMuse Lite
+<div align="center">
 
-Lightweight, offline voice activation for Muse on macOS. Built natively for Apple Silicon.
+<h1>Hey Muse Lite</h1>
+<p><strong>Just say “Hey Muse” to start a voice chat on macOS.</strong></p>
+<p>Offline wake-word detection. Native Apple Silicon app. No extra hardware.</p>
 
-[简体中文](README.zh-CN.md) · [Download DMG](https://github.com/xyc0609/hey-muse-lite/releases) · [Report an issue](https://github.com/xyc0609/hey-muse-lite/issues)
+<p><img src="docs/images/platform-badges.svg" alt="macOS 15+, Apple Silicon, MIT app code, offline wake-word detection" width="530" /></p>
 
-![Actual HeyMuse Lite application, Chinese system language](docs/images/app.png)
+<a href="https://github.com/xyc0609/hey-muse-lite/releases/download/v1.0.0/Hey-Muse-Lite-v1.0.0-arm64.dmg"><img src="docs/images/download-macos.svg" alt="Download for macOS — ARM64 DMG" width="360" height="64" /></a>
 
-Say **Hey Muse** to open the official Muse app and start a voice call. Recognition runs locally using a bundled INT8 keyword model. No Apple Shortcuts, Vocal Shortcuts, cloud speech account, or personal voice training is needed.
+<p><strong>v1.0.0 pre-release</strong> · Apple Silicon · macOS 15+</p>
 
-> Publication candidate: the previously installed development build passed basic user testing on one Mac. This newly packaged build requires its own full voice regression. Cross-device, endurance and energy measurements remain pending. See [validation](docs/VALIDATION.md).
+[简体中文](README.zh-CN.md) · [All releases & checksums](https://github.com/xyc0609/hey-muse-lite/releases/tag/v1.0.0) · [Installation](#install-and-use) · [Report an issue](https://github.com/xyc0609/hey-muse-lite/issues)
+
+<p>🎙️ Hands-free voice activation &nbsp; · &nbsp; 📴 Offline keyword spotting &nbsp; · &nbsp; 🔋 Configurable battery saver</p>
+
+<img src="docs/images/app.png" alt="Actual HeyMuse Lite interface showing voice wake, sensitivity, battery settings and permissions" width="680" />
+<p><sub>Actual application screenshot, Chinese system language. Wake recognition runs offline; Muse conversations use Muse’s own service.</sub></p>
+
+</div>
+
+Say **Hey Muse** to open the official Muse app and request a voice call. The bundled local keyword-spotting engine needs no Apple Shortcuts, Vocal Shortcuts, cloud speech key, personal voice training or extra hardware.
+
+> **Before downloading:** this is an ad-hoc signed, unnotarized pre-release. The earlier installed build passed basic testing on one Mac; the rebuilt candidate and broader compatibility, endurance and energy claims remain unverified. Read [validation scope](docs/VALIDATION.md) and [first-launch instructions](#first-launch-app-not-notarized).
 
 ## Features
 
