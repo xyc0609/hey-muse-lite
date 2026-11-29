@@ -5,7 +5,7 @@
 .release-cache/
 Vendor/static/*.a
 Resources/WakeModel/*.onnx
-dist/
+/dist/
 work/
 outputs/
 
