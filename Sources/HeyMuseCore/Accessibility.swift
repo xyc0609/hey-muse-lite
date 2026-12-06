@@ -34,6 +34,7 @@ public enum MuseLabels {
     public static let pictureInPictureEndID = "voice-call-end-control"
     public static let connecting = Set(["语音通话正在连接", "Voice call connecting", "Connecting voice call"])
     public static let inCall = Set(["语音通话进行中", "Voice call in progress"])
+    public static let chatNavigation = Set(["聊天", "Chat"])
     public static let transcript = Set(["聊天消息", "Chat messages", "Chat Messages"])
 }
 
@@ -42,10 +43,14 @@ public struct MuseSnapshot {
     public var endButtons: [AXUIElement] = []
     public var connecting = false
     public var inCall = false
+    public var interfaceReady = false
+    public var documentLoaded: Bool?
+    public var composerReady: Bool?
+    public var interfaceBusy = false
     public var complete = true
     public var visited = 0
     public var busy: Bool { connecting || inCall || !endButtons.isEmpty }
-    public var canStart: Bool { complete && !busy && callButtons.count == 1 }
+    public var canStart: Bool { complete && interfaceReady && !interfaceBusy && documentLoaded != false && composerReady != false && !busy && callButtons.count == 1 }
 }
 
 public enum MuseAccessibility {
@@ -142,6 +147,29 @@ public enum MuseAccessibility {
             let description = AX.text(element, kAXDescriptionAttribute)
             // Do not descend into the transcript, even while a call is active.
             if MuseLabels.transcript.contains(title) || MuseLabels.transcript.contains(description) { continue }
+            // Read exposed state only; never read/store the composer's contents.
+            if ["AXWebArea", "AXHTMLContent"].contains(role) {
+                let loaded = AX.value(element, "AXLoaded") as? Bool
+                let progress = AX.value(element, "AXLoadingProgress") as? Double
+                if let document = loaded ?? progress.map({ $0 >= 1 }) {
+                    result.documentLoaded = result.documentLoaded == false ? false : document
+                }
+                result.interfaceBusy = result.interfaceBusy || AX.value(element, kAXElementBusyAttribute) as? Bool == true
+            }
+            if role == kAXTextAreaRole, AX.value(element, "AXIsEditable") as? Bool != false {
+                result.composerReady = AX.value(element, kAXEnabledAttribute) as? Bool
+            }
+            // Muse15 exposes its contenteditable composer as a composite button.
+            let composerLabel = title + " " + description
+            if role == kAXButtonRole,
+               (composerLabel.contains("消息") && composerLabel.contains("附加文件") && composerLabel.contains("发送")) ||
+               (role == kAXButtonRole && composerLabel.contains("Message") && composerLabel.contains("Attach") && composerLabel.contains("Send")) {
+                result.composerReady = AX.value(element, kAXEnabledAttribute) as? Bool
+            }
+            // Observe only the app's navigation control, never chat contents.
+            if role == "AXLink", !Set([title, description, AX.text(element, kAXValueAttribute)]).isDisjoint(with: MuseLabels.chatNavigation) {
+                result.interfaceReady = true
+            }
             if role == kAXButtonRole {
                 let labels = Set([title, description])
                 if !labels.isDisjoint(with: MuseLabels.call) { result.callButtons.append(element) }
@@ -183,7 +211,9 @@ public enum MuseAccessibility {
     public init(store: Store) { self.store = store }
 
     public static var museURL: URL? {
-        let candidates = [NSWorkspace.shared.urlForApplication(withBundleIdentifier: museBundleID),
+        let candidates = [NSRunningApplication.runningApplications(withBundleIdentifier: museBundleID).first?.bundleURL,
+                          NSWorkspace.shared.urlForApplication(withBundleIdentifier: museBundleID),
+                          FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/Muse.app"),
                           URL(fileURLWithPath: "/Applications/Muse.app")]
         return candidates.compactMap { $0 }.first { Bundle(url: $0)?.bundleIdentifier == museBundleID }
     }
@@ -203,14 +233,18 @@ public enum MuseAccessibility {
         catch ExecutionLock.LockError.busy { store.log("duplicate_other_process"); return .duplicate }
         catch { state(.error, "execution_lock_unavailable"); return .failed }
         defer { withExtendedLifetime(lock) {} }
+        guard !Task.isCancelled else { state(.error, "call_cancelled"); return .failed }
         guard AXIsProcessTrusted() else { state(.permissionRequired, "accessibility_required"); return .permissionRequired }
         guard let url = Self.museURL else { state(.setupRequired, "muse_not_installed"); return .failed }
         // Inspect before activation: an existing call is left alone.
-        if let app = NSRunningApplication.runningApplications(withBundleIdentifier: Self.museBundleID).first {
+        let existing = NSRunningApplication.runningApplications(withBundleIdentifier: Self.museBundleID).first
+        let coldStart = existing == nil || existing?.isFinishedLaunching == false
+        if let app = existing {
             let initial = MuseAccessibility.snapshot(pid: app.processIdentifier)
             if initial.inCall || !initial.endButtons.isEmpty { state(.inCall, "already_in_call"); return .alreadyInCall }
             if initial.connecting { state(.connecting, "already_connecting"); return .alreadyConnecting }
         }
+        guard !Task.isCancelled else { state(.error, "call_cancelled"); return .failed }
         state(.launching, "launching_muse")
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = true; configuration.addsToRecentItems = false
@@ -218,26 +252,47 @@ public enum MuseAccessibility {
         let application: NSRunningApplication
         do { application = try await NSWorkspace.shared.openApplication(at: url, configuration: configuration) }
         catch { state(.error, "muse_launch_failed"); return .failed }
+        guard !Task.isCancelled else { state(.error, "call_cancelled"); return .failed }
         let pid = application.processIdentifier
-        MuseAccessibility.restoreWindows(pid: pid)
-        _ = application.activate(options: [.activateAllWindows])
-        let readyDeadline = Date().addingTimeInterval(12)
-        var snapshot = MuseSnapshot()
-        repeat {
-            if Task.isCancelled { state(.error, "call_cancelled"); return .failed }
-            snapshot = MuseAccessibility.snapshot(pid: pid)
-            if snapshot.inCall || !snapshot.endButtons.isEmpty { state(.inCall, "already_in_call"); return .alreadyInCall }
-            if snapshot.connecting { state(.connecting, "already_connecting"); return .alreadyConnecting }
-            if snapshot.canStart { break }
-            try? await Task.sleep(nanoseconds: 350_000_000)
-        } while Date() < readyDeadline
+        var restored = false
+        state(.launching, coldStart ? "warming_up_muse" : "waiting_for_muse_ready")
+        var warmup = MuseWarmup(startedAt: ProcessInfo.processInfo.systemUptime, coldStart: coldStart)
+        var lastSignals = ""
+        let readiness = await MuseReadiness.wait(timeout: 45) {
+            guard !application.isTerminated else { return .terminated }
+            guard application.isFinishedLaunching else { return .waiting }
+            if !restored {
+                restored = true
+                MuseAccessibility.restoreWindows(pid: pid)
+                _ = application.activate(options: [.activateAllWindows])
+            }
+            let snapshot = MuseAccessibility.snapshot(pid: pid)
+            if snapshot.inCall || !snapshot.endButtons.isEmpty { return .inCall }
+            if snapshot.connecting { return .connecting }
+            let nativeReady = snapshot.complete && !snapshot.busy && snapshot.callButtons.count == 1 &&
+                snapshot.callButtons.first.map { AX.value($0, kAXEnabledAttribute) as? Bool == true && AX.supportsPress($0) } == true
+            let signals = "native=\(nativeReady);nav=\(snapshot.interfaceReady);loaded=\(snapshot.documentLoaded.map(String.init) ?? "unknown");input=\(snapshot.composerReady.map(String.init) ?? "unknown");busy=\(snapshot.interfaceBusy)"
+            if signals != lastSignals { store.log("muse_ready_signals", signals); lastSignals = signals }
+            guard warmup.ready(nativeControl: nativeReady, interface: snapshot.interfaceReady,
+                               documentLoaded: snapshot.documentLoaded, composer: snapshot.composerReady,
+                               busy: snapshot.interfaceBusy, now: ProcessInfo.processInfo.systemUptime) else { return .waiting }
+            return .ready
+        }
+        switch readiness {
+        case .inCall: state(.inCall, "already_in_call"); return .alreadyInCall
+        case .connecting: state(.connecting, "already_connecting"); return .alreadyConnecting
+        case .terminated: state(.error, "muse_exited_during_launch"); return .failed
+        case .cancelled: state(.error, "call_cancelled"); return .failed
+        case .timedOut, .waiting: state(.error, "muse_ready_timeout"); return .failed
+        case .ready: break
+        }
+        store.log("muse_readiness_mode", warmup.usedObservedReadiness ? "observed_loaded_interactive" : "compatibility_grace")
+        guard !Task.isCancelled else { state(.error, "call_cancelled"); return .failed }
+        // Re-scan immediately before the sole allowed press to avoid a stale toggle.
+        var snapshot = MuseAccessibility.snapshot(pid: pid)
+        guard !Task.isCancelled else { state(.error, "call_cancelled"); return .failed }
         guard snapshot.canStart, let button = snapshot.callButtons.first,
               AX.value(button, kAXEnabledAttribute) as? Bool == true, AX.supportsPress(button) else {
-            state(.error, "call_control_unavailable"); return .failed
-        }
-        // Re-scan immediately before the sole allowed press to avoid a stale toggle.
-        snapshot = MuseAccessibility.snapshot(pid: pid)
-        guard snapshot.canStart else {
             if snapshot.busy { state(.inCall, "call_became_busy"); return .alreadyInCall }
             state(.error, "call_control_changed"); return .failed
         }
@@ -249,7 +304,9 @@ public enum MuseAccessibility {
         let connectionDeadline = Date().addingTimeInterval(25)
         var confirmationPressed = false
         repeat {
-            try? await Task.sleep(nanoseconds: 300_000_000)
+            do { try await Task.sleep(nanoseconds: 300_000_000) }
+            catch { state(.unknown, "call_observation_cancelled"); return .failed }
+            guard !application.isTerminated else { state(.error, "muse_exited_during_call"); return .failed }
             if !confirmationPressed, let confirm = MuseAccessibility.callConfirmation(pid: pid) {
                 confirmationPressed = true
                 let confirmationResult = AX.press(confirm)

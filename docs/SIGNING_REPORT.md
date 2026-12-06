@@ -1,6 +1,6 @@
 # HeyMuse Lite signing verification
 
-Generated: 2026-11-29 00:19:46 (UTC). Version: 1.0.0. Architecture: arm64.
+Generated: 2026-12-06 17:30:25 (UTC). Version: 1.0.1-dev. Architecture: arm64.
 
 | Check | Observed result |
 |---|---|

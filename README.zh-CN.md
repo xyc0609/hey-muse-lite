@@ -6,11 +6,11 @@
 
 <p><img src="docs/images/platform-badges.svg" alt="macOS 15+、Apple Silicon、原创代码 MIT、本机离线唤醒" width="530" /></p>
 
-<a href="https://github.com/xyc0609/hey-muse-lite/releases/download/v1.0.0/Hey-Muse-Lite-v1.0.0-arm64.dmg"><img src="docs/images/download-macos.svg" alt="下载 macOS ARM64 安装包" width="360" height="64" /></a>
+<a href="https://github.com/xyc0609/hey-muse-lite/releases/download/v1.0.1-dev/Hey-Muse-Lite-v1.0.1-dev-arm64.dmg"><img src="docs/images/download-macos.svg" alt="下载 macOS ARM64 安装包" width="360" height="64" /></a>
 
-<p><strong>v1.0.0 预发布版</strong> · Apple Silicon · macOS 15+</p>
+<p><strong>v1.0.1-dev 预发布版</strong> · Apple Silicon · macOS 15+</p>
 
-[English](README.md) · [版本与校验值](https://github.com/xyc0609/hey-muse-lite/releases/tag/v1.0.0) · [安装说明](#安装和首次使用) · [问题反馈](https://github.com/xyc0609/hey-muse-lite/issues)
+[English](README.md) · [版本与校验值](https://github.com/xyc0609/hey-muse-lite/releases/tag/v1.0.1-dev) · [安装说明](#安装和首次使用) · [问题反馈](https://github.com/xyc0609/hey-muse-lite/issues)
 
 <p>🎙️ 免手动点击唤醒 &nbsp; · &nbsp; 📴 离线关键词识别 &nbsp; · &nbsp; 🔋 可配置智能节能</p>
 
@@ -21,13 +21,14 @@
 
 本机识别 **Hey Muse** 后打开官方 Muse 并请求语音通话。内置关键词识别引擎，无需 Apple 快捷指令、人声快捷指令、云端语音 Key、声音训练或额外硬件。
 
-> **下载前请注意：**这是 Ad-hoc 签名、未经 Apple 公证的预发布版。原安装版曾获用户确认本机基本使用正常；新打包候选版及跨设备、长时运行、实际耗电仍需验证。详见[验证范围](docs/VALIDATION.md)和下方首次启动说明。
+> **下载前请注意：**这是 Ad-hoc 签名、未经 Apple 公证的预发布版。最终构建已实测“开启只监听、不启动 Muse”；前一开发构建已确认自动冷启动接通。当前安装包完整语音回归、跨设备及实际耗电测试仍待补充。详见[验证范围](docs/VALIDATION.md)和下方首次启动说明。
 
 ## 功能
 
 - 原生 SwiftUI、系统深浅色和中英文自动切换。
 - 后台离线唤醒、灵敏度调节、重复触发保护、菜单栏及可选开机启动。
-- 按应用标识自动定位 Muse，不依赖某位用户的个人安装路径。
+- 开启开关只开始监听；**识别到 Hey Muse 后**才按应用标识定位并启动 Muse，无需提前手动打开。
+- 自动检测 Muse 页面加载及输入可用状态；信号不完整时保留保守等待。退出 Muse 后按电量设置恢复监听。
 - 将输入音频转换为 16 kHz 单声道；呼叫前停止采集、释放识别资源并检查麦克风释放。
 - 检测 Muse 原生通话和小窗；状态不确定时暂停监听。
 - 智能节能默认电量 ≤20% 停听、≥40% 恢复，两个阈值之间保留此前状态；支持自定义阈值及接电恢复。不会替用户结束通话。
@@ -43,7 +44,7 @@ Apple Silicon（M 系列）Mac、macOS **15 及以上**；已安装并登录官�
 1. 在 [Releases](https://github.com/xyc0609/hey-muse-lite/releases) 下载 ARM64 DMG 和 SHA256SUMS.txt。
 2. 打开 DMG，将 HeyMuse Lite 拖到“应用程序”，推出安装盘。
 3. 从应用程序打开，在系统提示中允许麦克风和辅助功能。
-4. 开启“语音唤醒”，说 Hey Muse；通过 Muse 自己的控件结束通话。
+4. 开启“语音唤醒”只会开始本机监听；说 Hey Muse 后才打开 Muse，并在就绪后请求通话。通过 Muse 自己的控件结束通话。
 
 ### 未经苹果公证的首次启动
 
@@ -75,7 +76,7 @@ bash Scripts/build.sh
 
 ## 已知限制
 
-灵敏度不是准确率百分比。尚未量化误唤醒、实际耗电和长时稳定性；休眠恢复、设备切换、开机启动、英文 Muse 控件和其他 Mac 仍需扩大测试。Muse 界面更新可能影响辅助功能控制。历史上出现过 Muse 收音失败与卡顿，之后原安装版获用户确认正常；不能直接认定本次新包也已通过。
+灵敏度不是准确率百分比。尚未量化误唤醒、实际耗电和长时稳定性；休眠恢复、设备切换、开机启动、英文 Muse 控件和其他 Mac 仍需扩大测试。Muse 界面更新可能影响辅助功能控制。历史上出现过 Muse 收音失败与卡顿；前一开发构建的自动冷启动通话之后获本机确认，不能直接当作最终安装包的完整验收。就绪检测读取界面状态，不代表读取了 Muse 内部服务健康状态。
 
 如遇音频问题，先关闭本应用监听，测试 Muse 手动通话。请在 [Issues](https://github.com/xyc0609/hey-muse-lite/issues) 提供硬件、系统/Muse 版本及复现步骤，不要上传凭据、录音或私人聊天。
 

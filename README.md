@@ -6,11 +6,11 @@
 
 <p><img src="docs/images/platform-badges.svg" alt="macOS 15+, Apple Silicon, MIT app code, offline wake-word detection" width="530" /></p>
 
-<a href="https://github.com/xyc0609/hey-muse-lite/releases/download/v1.0.0/Hey-Muse-Lite-v1.0.0-arm64.dmg"><img src="docs/images/download-macos.svg" alt="Download for macOS — ARM64 DMG" width="360" height="64" /></a>
+<a href="https://github.com/xyc0609/hey-muse-lite/releases/download/v1.0.1-dev/Hey-Muse-Lite-v1.0.1-dev-arm64.dmg"><img src="docs/images/download-macos.svg" alt="Download for macOS — ARM64 DMG" width="360" height="64" /></a>
 
-<p><strong>v1.0.0 pre-release</strong> · Apple Silicon · macOS 15+</p>
+<p><strong>v1.0.1-dev pre-release</strong> · Apple Silicon · macOS 15+</p>
 
-[简体中文](README.zh-CN.md) · [All releases & checksums](https://github.com/xyc0609/hey-muse-lite/releases/tag/v1.0.0) · [Installation](#install-and-use) · [Report an issue](https://github.com/xyc0609/hey-muse-lite/issues)
+[简体中文](README.zh-CN.md) · [All releases & checksums](https://github.com/xyc0609/hey-muse-lite/releases/tag/v1.0.1-dev) · [Installation](#install-and-use) · [Report an issue](https://github.com/xyc0609/hey-muse-lite/issues)
 
 <p>🎙️ Hands-free voice activation &nbsp; · &nbsp; 📴 Offline keyword spotting &nbsp; · &nbsp; 🔋 Configurable battery saver</p>
 
@@ -21,13 +21,14 @@
 
 Say **Hey Muse** to open the official Muse app and request a voice call. The bundled local keyword-spotting engine needs no Apple Shortcuts, Vocal Shortcuts, cloud speech key, personal voice training or extra hardware.
 
-> **Before downloading:** this is an ad-hoc signed, unnotarized pre-release. The earlier installed build passed basic testing on one Mac; the rebuilt candidate and broader compatibility, endurance and energy claims remain unverified. Read [validation scope](docs/VALIDATION.md) and [first-launch instructions](#first-launch-app-not-notarized).
+> **Before downloading:** this is an ad-hoc signed, unnotarized pre-release. Switch-only listening was tested on the final build; adaptive cold-start calls were confirmed on the preceding development build. Full voice regression of this package and broader compatibility/energy testing remain pending. Read [validation scope](docs/VALIDATION.md) and [first-launch instructions](#first-launch-app-not-notarized).
 
 ## Features
 
 - Native SwiftUI interface, system light/dark appearance and automatic Chinese/English text.
 - Background keyword spotting, adjustable sensitivity, repeat-trigger guard, menu-bar controls and optional launch at login.
-- Automatic Muse discovery through its application identifier; a fixed personal installation path is not required.
+- Turning voice wake on starts listening only. Muse is discovered by application identifier and launched **only after Hey Muse is recognized**, if it is not already running.
+- Adaptive startup readiness checks wait for the loaded, interactive Muse interface; a conservative fallback handles unavailable signals. Quitting Muse allows listening to recover according to power settings.
 - Audio conversion to 16 kHz mono, capture shutdown and inference-resource release before requesting a Muse call.
 - Native call-state checks, including picture-in-picture. Uncertain states pause listening conservatively.
 - Smart Battery Saver: stop at or below **20%**, resume at or above **40%**, retain the prior state between thresholds, and optionally resume on AC. Thresholds are editable. Power settings never end a Muse call.
@@ -43,7 +44,7 @@ The DMG includes the engine, model and required libraries. End users need no dev
 1. Download the ARM64 DMG and `SHA256SUMS.txt` from [Releases](https://github.com/xyc0609/hey-muse-lite/releases).
 2. Open the DMG, drag **HeyMuse Lite** into **Applications**, then eject the DMG.
 3. Open the app from Applications and grant **Microphone** and **Accessibility** permissions through macOS.
-4. Turn **Voice wake** on and say **Hey Muse**. Finish calls using Muse's normal controls.
+4. Turn **Voice wake** on: this only starts local listening. Say **Hey Muse** to open Muse if needed and request a call when it is ready. Finish calls using Muse's normal controls.
 
 ### First launch: app not notarized
 
@@ -77,7 +78,7 @@ Original HeyMuse Lite code is [MIT](LICENSE). Bundled third-party components ret
 
 ## Limitations and feedback
 
-Sensitivity is a decoder setting, not an accuracy percentage. False-wake rates, battery consumption and long-duration stability have not been quantified. Sleep recovery, audio-device switching, login behavior, English Muse controls and other Mac models need broader testing. Accessibility control depends on Muse's interface and can change with Muse updates. Earlier testing encountered temporary Muse input failure and stutter; the installed build was later user-confirmed working. This release candidate is not assumed to inherit that result.
+Sensitivity is a decoder setting, not an accuracy percentage. False-wake rates, battery consumption and long-duration stability have not been quantified. Sleep recovery, audio-device switching, login behavior, English Muse controls and other Mac models need broader testing. Accessibility control depends on Muse's interface and can change with Muse updates. Earlier testing encountered temporary Muse input failure and stutter. Local adaptive cold-start calls later succeeded on the preceding development build; that result is not treated as complete acceptance of this final package. Readiness checks observe the interface, not an internal Muse service-health API.
 
 Before reporting audio issues, turn wake listening off and check a manual Muse call. Include macOS/Muse versions, hardware and steps, without recordings, credentials or private conversations. Use [Issues](https://github.com/xyc0609/hey-muse-lite/issues).
 

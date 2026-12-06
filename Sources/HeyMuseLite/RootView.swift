@@ -65,6 +65,13 @@ struct RootView: View {
         case "wake_model_missing", "wake_model_load_failed": return L.text("内置识别模型缺失或加载失败，请从完整安装包重新安装。", "The bundled model is missing or could not be loaded. Reinstall the complete app.")
         case "microphone_format_unavailable", "microphone_conversion_failed", "microphone_start_failed": return L.text("音频输入无法启动，请检查系统输入设备后关闭再开启语音唤醒。", "Audio input could not start. Check the system input device, then toggle voice wake off and on.")
         case "audio_processing_overloaded": return L.text("音频处理跟不上实时输入，监听已停止。请关闭占用较高的程序后重新开启。", "Audio processing fell behind and listening stopped. Reduce system load, then enable it again.")
+        case "warming_up_muse": return L.text("正在检测 Muse 页面加载与输入控件状态，就绪后自动请求通话。", "Checking Muse page loading and input readiness before requesting a call.")
+        case "launching_muse", "waiting_for_muse_ready": return L.text("正在自动打开 Muse，并等待通话控件就绪。", "Opening Muse automatically and waiting for its call controls.")
+        case "muse_ready": return L.text("Muse 已准备好，说 Hey Muse 即可开始通话。", "Muse is ready. Say Hey Muse to start a call.")
+        case "muse_exited_retry_ready", "muse_exited_during_call": return L.text("Muse 已退出。监听会按电量设置恢复，下次说 Hey Muse 将自动重新打开。", "Muse exited. Listening resumes according to your power settings; say Hey Muse to reopen it.")
+        case "muse_launch_failed", "muse_exited_during_launch": return L.text("Muse 未能启动或在启动时退出；检查安装或登录状态后可再次语音重试。", "Muse could not launch or exited during startup. Check its installation or sign-in, then try the wake phrase again.")
+        case "muse_ready_timeout": return L.text("Muse 已打开，但通话控件尚未就绪。请检查登录或弹窗后再次语音重试。", "Muse opened but its call controls are not ready. Check sign-in or dialogs, then try the wake phrase again.")
+        case "call_requested": return L.text("已请求 Muse 通话，正在等待接通。", "Muse call requested. Waiting for connection.")
         case "muse_not_installed": return L.text("请先安装 Muse 官方 macOS 应用。", "Install the official Muse macOS app first.")
         case "call_control_unavailable", "call_control_changed", "connection_timeout_no_retry": return L.text("未确认 Muse 通话接通，请检查 Muse。为避免重复呼叫，没有再次按键。", "A Muse call was not confirmed. Check Muse; no repeated call press was sent.")
         default: return code
